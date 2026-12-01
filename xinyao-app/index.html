@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心爻 · 六爻智慧决策反思助手</title>
+<meta name="description" content="以六爻文化为镜，帮你看清决策中未曾留意的角度。不判吉凶，只提供视角。">
+<style>
+:root{
+  --ink:#0E3F8C; --ink2:#1E4FA8; --blue:#3D7BD9; --gold:#C8A45C;
+  --bg:#F5F7FB; --card:#FFFFFF; --text:#1A2230; --sub:#4A5568; --mute:#8B97A8;
+  --line:#D6DCE5; --soft:#E8EFF8; --warn:#D9534F;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--bg);color:var(--text);line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 60px}
+
+/* 顶栏 */
+header{background:linear-gradient(135deg,#0E3F8C 0%,#1E4FA8 60%,#2A5FB8 100%);color:#fff;padding:26px 0 30px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-60px;top:-40px;width:260px;height:260px;border:1px solid rgba(200,164,92,.25);border-radius:50%}
+.head-in{max-width:1080px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:20px;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-mark{width:46px;height:46px;border:2px solid var(--gold);border-radius:10px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding:7px}
+.brand-mark i{display:block;width:100%;height:3px;background:var(--gold);border-radius:2px}
+.brand-mark i.broken{background:transparent;position:relative}
+.brand-mark i.broken::before,.brand-mark i.broken::after{content:"";position:absolute;top:0;width:42%;height:3px;background:var(--gold);border-radius:2px}
+.brand-mark i.broken::before{left:0}.brand-mark i.broken::after{right:0}
+.brand h1{font-size:26px;letter-spacing:2px;font-weight:700}
+.brand p{font-size:12px;color:#C9D9F2;letter-spacing:.5px}
+.head-tag{font-size:13px;color:#E8EFF8;border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:20px;white-space:nowrap}
+
+/* 声明条 */
+.notice{background:#FFF8E8;border:1px solid #F0DCA8;color:#7A5B12;border-radius:10px;padding:12px 16px;font-size:13px;margin:22px 0;display:flex;gap:10px;align-items:flex-start}
+.notice b{color:#5C430C}
+
+/* 主卡 */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;margin-bottom:22px;box-shadow:0 2px 12px rgba(14,63,140,.04)}
+.panel h2{font-size:19px;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.panel h2 .num{background:var(--ink);color:#fff;font-size:12px;width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.panel .hint{color:var(--mute);font-size:13px;margin-bottom:20px}
+
+/* 主题选择 */
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.topic{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:16px 10px;text-align:center;cursor:pointer;transition:.18s;user-select:none}
+.topic:hover{border-color:var(--blue);background:#F7FAFF}
+.topic.on{border-color:var(--ink);background:#EEF4FD;box-shadow:0 0 0 3px rgba(30,79,168,.08)}
+.topic .ico{font-size:22px;color:var(--ink);display:block;margin-bottom:6px}
+.topic .lb{font-size:15px;font-weight:600;color:var(--text)}
+.topic.on .lb{color:var(--ink)}
+
+/* 起卦按钮 */
+.act-row{display:flex;gap:14px;align-items:center;margin-top:24px;flex-wrap:wrap}
+.btn{background:var(--ink);color:#fff;border:none;border-radius:10px;padding:14px 34px;font-size:16px;font-weight:600;cursor:pointer;transition:.18s;font-family:inherit}
+.btn:hover{background:#0A326F;transform:translateY(-1px)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ghost:hover{background:#EEF4FD}
+.act-note{font-size:13px;color:var(--mute)}
+
+/* 结果区 */
+#result{display:none}
+.gua-head{display:flex;gap:26px;align-items:center;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.gua-sym{width:120px;flex-shrink:0;background:#F7F9FC;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.gua-sym i{display:block;height:9px;background:var(--ink);border-radius:2px}
+.gua-sym i.broken{background:transparent;position:relative}
+.gua-sym i.broken::before,.gua-sym i.broken::after{content:"";position:absolute;top:0;width:44%;height:9px;background:var(--ink);border-radius:2px}
+.gua-sym i.broken::before{left:0}.gua-sym i.broken::after{right:0}
+.gua-meta{flex:1;min-width:200px}
+.gua-meta .tag{display:inline-block;font-size:12px;color:var(--gold);border:1px solid var(--gold);padding:3px 10px;border-radius:12px;margin-bottom:8px}
+.gua-meta h3{font-size:28px;color:var(--ink);margin-bottom:4px}
+.gua-meta .sub{font-size:13px;color:var(--mute)}
+
+.block{margin-bottom:20px}
+.block .bt{font-size:13px;font-weight:700;letter-spacing:1px;color:#fff;background:var(--ink);display:inline-block;padding:4px 12px;border-radius:5px;margin-bottom:10px}
+.block .bt.gold{background:var(--gold)}
+.block .bt.blue{background:var(--blue)}
+.classic{background:#FFFDF7;border:1px solid #EADFC0;border-radius:10px;padding:18px 20px;font-family:"Songti SC","SimSun",serif;font-size:20px;color:#5C430C;line-height:1.9}
+.src{font-size:12px;color:var(--mute);margin-top:8px}
+.plain{background:#F7F9FC;border:1px solid var(--line);border-radius:10px;padding:18px 20px;font-size:16px;color:var(--sub);line-height:1.85}
+.ai-box{background:#F0F5FC;border:1px solid #CFDCF0;border-radius:10px;padding:18px 20px;font-size:16px;color:var(--sub);line-height:1.85;min-height:60px}
+.angles{display:flex;flex-direction:column;gap:10px}
+.angle{background:#fff;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:12px 16px;font-size:15px;color:var(--sub)}
+.loading{display:inline-flex;align-items:center;gap:8px;color:var(--blue);font-size:14px}
+.loading::before{content:"";width:14px;height:14px;border:2px solid #CFDCF0;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{background:#FDECEC;border:1px solid #F0BDBB;color:#A32B27;border-radius:8px;padding:12px 16px;font-size:14px;margin-top:10px}
+
+/* 历史 */
+.hist{display:flex;flex-direction:column;gap:10px}
+.hitem{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:12px 16px;cursor:pointer;transition:.15s}
+.hitem:hover{background:#F7FAFF;border-color:var(--blue)}
+.hitem .l{font-size:15px;font-weight:600;color:var(--ink)}
+.hitem .r{font-size:12px;color:var(--mute)}
+.empty{text-align:center;color:var(--mute);font-size:14px;padding:24px 0}
+
+footer{text-align:center;color:var(--mute);font-size:12px;padding:10px 0 30px;line-height:1.9}
+footer b{color:var(--sub)}
+.disclaimer{background:#F7F9FC;border-top:1px solid var(--line);padding:18px 20px;font-size:12px;color:var(--mute);text-align:center;line-height:1.9}
+.disclaimer a{color:var(--blue)}
+@media(max-width:640px){
+  .panel{padding:20px 16px}
+  .brand h1{font-size:22px}
+  .head-tag{display:none}
+  .gua-head{gap:16px}
+  .gui-sym{width:90px}
+  .btn{width:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <div class="brand-mark"><i></i><i class="broken"></i><i></i></div>
+      <div><h1>心爻</h1><p>LIUYAO REFLECTION · 六爻决策反思</p></div>
+    </div>
+    <div class="head-tag">以卦为镜 · 照见未思之处</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="notice">
+    <span>ⓘ</span>
+    <div><b>这不是算命工具。</b>心爻借六爻的意象帮你换一个角度看待当下的纠结——它不预测结果，也不定义好坏。内容仅供自我反思与传统文化学习，<b>不能替代心理咨询或医疗建议</b>。若你正处于持续的情绪困扰，请及时联系专业机构。</div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="num">1</span> 选择你想梳理的事</h2>
+    <div class="hint">先确定方向，再看卦象给出的提示</div>
+    <div class="topics" id="topics"></div>
+    <div class="act-row">
+      <button class="btn" id="drawBtn">起一卦</button>
+      <span class="act-note">每次起卦都会随机得到六十四卦中的一卦</span>
+    </div>
+  </div>
+
+  <div class="panel" id="result">
+    <div class="gua-head">
+      <div class="gua-sym" id="guaSym"></div>
+      <div class="gua-meta">
+        <span class="tag" id="guaTag">第 · 卦</span>
+        <h3 id="guaName">—</h3>
+        <div class="sub" id="guaTopic">所问之事：—</div>
+      </div>
+    </div>
+
+    <div class="block">
+      <span class="bt gold">卦辞 · 文言</span>
+      <div class="classic" id="classic"></div>
+      <div class="src">来源：《周易》卦辞原文，仅作文化文本呈现</div>
+    </div>
+
+    <div class="block">
+      <span class="bt">白话释义</span>
+      <div class="plain" id="plain"></div>
+    </div>
+
+    <div class="block">
+      <span class="bt blue">结合你所选主题的解读</span>
+      <div class="ai-box" id="aiText"></div>
+    </div>
+
+    <div class="block">
+      <span class="bt gold">换个角度想想</span>
+      <div class="angles" id="angles"></div>
+    </div>
+
+    <div class="act-row">
+      <button class="btn ghost" id="againBtn">重新起一卦</button>
+      <button class="btn ghost" id="toggleHist">查看历史记录</button>
+    </div>
+  </div>
+
+  <div class="panel" id="histPanel" style="display:none">
+    <h2><span class="num">3</span> 历史记录</h2>
+    <div class="hint">仅保存在你自己的浏览器中</div>
+    <div class="hist" id="histList"></div>
+  </div>
+
+  <div class="disclaimer">
+    心爻 · 传统文化数字化实践项目 ｜ 内容不构成任何决策、医疗或心理建议<br>
+    如果你感到持续焦虑、情绪低落或有伤害自己的想法，请拨打心理援助热线 <a href="tel:4001619995">400-161-9995</a> 或联系当地专业机构。
+  </div>
+
+  <footer>《社会创新与社会创业》课程项目 · <b>不判吉凶，只照亮你未曾留意的角落</b></footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<script src="config.js"></script>
+<script src="hexagrams.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
